@@ -1,13 +1,5 @@
 // src/context/InventoryContext.jsx
-import { createContext, useContext, useState, useEffect } from 'react';
-import {
-  getInventarioRequest,
-  createInventarioRequest,
-  deleteInventarioRequest,
-  getInventarioByIdRequest,
-  updateInventarioRequest,
-} from '../api/inventory';
-import { useAuth } from './authContext';
+import { createContext, useContext, useState } from 'react';
 const InventoryContext = createContext();
 
 export const useInventory = () => {
@@ -19,92 +11,41 @@ export const useInventory = () => {
 };
 
 export function InventoryProvider({ children }) {
-  const { isAuthenticated } = useAuth();
   const [inventario, setInventario] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!isAuthenticated) return; // 👈 evita que corra si no hay sesión
-    (async () => {
-      try {
-        setLoading(true);
-
-        const res = await getInventarioRequest();
-
-        setInventario(res.data);
-      } catch (err) {
-        console.error(
-          '❌ Error cargando inventario:',
-          err.response?.data || err.message
-        );
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [isAuthenticated]);
-
-  const getInventario = async () => {
-    try {
-      setLoading(true);
-      const res = await getInventarioRequest();
-      setInventario(res.data);
-    } catch (error) {
-      console.error('Error al obtener inventario', error);
-    } finally {
-      setLoading(false);
-    }
+  // Obtener inventario (simplemente retorna el estado actual)
+  const getInventario = () => {
+    return inventario;
   };
 
-  // 2️⃣ Crear inventario
-  const createInventario = async (item) => {
-    try {
-      const res = await createInventarioRequest(item); // POST /api/inventario
-      setInventario((prev) => [...prev, res.data]); // Añade el nuevo item al estado
-      return res.data;
-    } catch (err) {
-      console.error('Error creando inventario:', err);
-    }
+  // Crear un nuevo item
+  const createInventario = (item) => {
+    const newItem = { ...item, _id: Date.now().toString() };
+    setInventario((prev) => [...prev, newItem]);
+    return newItem;
   };
 
-  // 3️⃣ Eliminar inventario (coincide con eliminarItem en tus componentes)
-  const eliminarItem = async (id) => {
+  // Eliminar un item
+  const eliminarItem = (id) => {
     const confirmar = window.confirm(
       '¿Estás seguro de que deseas eliminar este ítem?'
     );
-
     if (!confirmar) return;
-
-    try {
-      // Opcional: Podés mostrar un loader específico aquí si usás un estado como `setLoadingId(id)`
-      await deleteInventarioRequest(id);
-
-      // Remover del estado local si fue exitoso
-      setInventario((prev) => prev.filter((i) => i._id !== id));
-    } catch (err) {
-      alert('No se pudo eliminar el ítem. Inténtalo de nuevo.');
-      console.error('Error eliminando inventario:', err);
-    }
+    setInventario((prev) => prev.filter((i) => i._id !== id));
   };
 
-  // 4️⃣ Obtener 1 item (opcional, para edición)
-  const getInventarioById = async (id) => {
-    try {
-      const res = await getInventarioByIdRequest(id); // GET /api/inventario/:id
-      return res.data;
-    } catch (err) {
-      console.error('Error obteniendo inventario por ID:', err);
-    }
+  // Obtener un item por ID
+  const getInventarioById = (id) => {
+    return inventario.find((i) => i._id === id);
   };
 
-  // 5️⃣ Actualizar inventario
-  const actualizarItem = async (id, item) => {
-    try {
-      const res = await updateInventarioRequest(id, item); // PUT /api/inventario/:id
-      setInventario((prev) => prev.map((i) => (i._id === id ? res.data : i)));
-      return res.data;
-    } catch (err) {
-      console.error('Error actualizando inventario:', err);
-    }
+  // Actualizar un item
+  const actualizarItem = (id, item) => {
+    setInventario((prev) =>
+      prev.map((i) => (i._id === id ? { ...i, ...item } : i))
+    );
+    return inventario.find((i) => i._id === id);
   };
 
   return (

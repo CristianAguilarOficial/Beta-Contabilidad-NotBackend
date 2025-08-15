@@ -1,10 +1,10 @@
 import { createContext, useState, useContext, useEffect } from 'react';
-import {
-  registerRequest,
-  loginRequest,
-  verifyTokenRequest,
-  logoutRequest,
-} from '../api/auth';
+// import {
+//   registerRequest,
+//   loginRequest,
+//   verifyTokenRequest,
+//   logoutRequest,
+// } from '../api/auth';
 import Cookies from 'js-cookie';
 
 export const AuthContext = createContext();
@@ -21,8 +21,16 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [errors, setError] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // false porque no hay backend
 
+  // Registro deshabilitado (sin backend)
+  const signup = async (user) => {
+    setError(['Registro deshabilitado.']);
+    return { success: false, error: true };
+  };
+
+  // --- CÓDIGO DE REGISTRO CON BACKEND ---
+  /*
   const signup = async (user) => {
     try {
       const res = await registerRequest(user);
@@ -53,7 +61,10 @@ export const AuthProvider = ({ children }) => {
       return { success: false, error: true };
     }
   };
+  */
 
+  // --- CÓDIGO DE LOGIN CON BACKEND ---
+  /*
   const signin = async (user) => {
     try {
       const res = await loginRequest(user);
@@ -69,18 +80,34 @@ export const AuthProvider = ({ children }) => {
       setError([error.response.data.message]);
     }
   };
+  */
 
-  const logout = async () => {
-    try {
-      await logoutRequest();
-    } catch (error) {
-      console.error('Error al cerrar sesión:', error);
-    } finally {
-      Cookies.remove('token');
-      localStorage.removeItem('isAuthenticated');
+  // --- LOGIN SIMULADO SOLO PARA test@test.com ---
+  const signin = async ({ email, password }) => {
+    if (email === 'test@test.com') {
+      setIsAuthenticated(true);
+      setUser({ email });
+      localStorage.setItem('isAuthenticated', 'true');
+      setError([]);
+    } else {
       setIsAuthenticated(false);
       setUser(null);
+      setError(['Solo el correo test@test.com es válido']);
     }
+  };
+
+  // --- LOGOUT SIMULADO ---
+  const logout = async () => {
+    // try {
+    //   await logoutRequest();
+    // } catch (error) {
+    //   console.error('Error al cerrar sesión:', error);
+    // } finally {
+    Cookies.remove('token');
+    localStorage.removeItem('isAuthenticated');
+    setIsAuthenticated(false);
+    setUser(null);
+    // }
   };
 
   useEffect(() => {
@@ -92,6 +119,8 @@ export const AuthProvider = ({ children }) => {
     }
   }, [errors]);
 
+  // --- VERIFICACIÓN AUTOMÁTICA DE LOGIN CON BACKEND ---
+  /*
   useEffect(() => {
     async function checkLogin() {
       const cookies = Cookies.get();
@@ -115,7 +144,6 @@ export const AuthProvider = ({ children }) => {
         setUser(res.data);
         setLoading(false);
       } catch (error) {
-        console.log(error);
         setIsAuthenticated(false);
         setUser(null);
         localStorage.removeItem('isAuthenticated');
@@ -124,6 +152,7 @@ export const AuthProvider = ({ children }) => {
     }
     checkLogin();
   }, []);
+  */
 
   return (
     <AuthContext.Provider
