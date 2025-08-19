@@ -29,12 +29,24 @@ function LoginPage() {
   }, [isAuthenticated]);
 
   return (
-    <div className="relative flex items-center justify-center h-screen overflow-hidden ">
+    <div className="relative flex flex-col md:flex-row items-center justify-center h-screen overflow-hidden ">
+      {/* Mensaje a la izquierda en escritorio, abajo en móvil */}
+      <div className="w-full md:w-auto order-2 md:order-1 mt-6 md:mt-0 md:mr-8 flex md:block justify-center">
+        <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-6 rounded shadow max-w-xs">
+          <p className="font-semibold mb-2">Para ingresar utiliza:</p>
+          <p className="text-sm">
+            <b>Email:</b> test@test.com
+          </p>
+          <p className="text-sm">
+            <b>Contraseña:</b> test
+          </p>
+        </div>
+      </div>
       <motion.div
         variants={fadeInUp}
         initial="hidden"
         animate="visible"
-        className="z-10  border-2 border-green-500 max-w-md w-full p-10 rounded-md shadow-md"
+        className="z-10 border-2 border-green-500 max-w-md w-full p-10 rounded-md shadow-md order-1 md:order-2"
       >
         {signinErrors.map((error, i) => (
           <div className="bg-red-600 p-2 text-white mb-2 rounded" key={i}>
